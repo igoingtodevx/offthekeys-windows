@@ -1,0 +1,36 @@
+# Build output
+bin/
+obj/
+publish/
+out/
+*.user
+
+# Rider / VS
+.vs/
+.idea/
+*.suo
+
+# Local secrets / env (never commit the Groq key)
+*.env
+.env
+secrets.*
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Claude local settings
+.claude/settings.local.json
+
+# Local data and credentials
+*.pfx
+*.p12
+*.key
+*.jks
+*.keystore
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+credentials.dat
+settings.local.json

@@ -1,0 +1,24 @@
+Offthekeys for Windows
+Copyright (c) 2026 igoingtodevx (modifications)
+
+Based on Voica for Windows (https://github.com/Inhum/voica-win).
+Copyright (c) 2026 Ivan Ushakov. MIT License (LICENSE).
+
+Contains logic and language prompts adapted from Dictate Keyboard 6.4.0
+(https://github.com/DevEmperor/DictateKeyboard), copyright 2024–2026 DevEmperor,
+and The FlorisBoard Contributors (copyright 2020–2024; original author Patrick
+Goldinger). Apache License 2.0 (LICENSES/Apache-2.0.txt).
+Changed for the Windows implementation, including C# ports of the prompts,
+speech gate and transcription request handling.
+
+Other components:
+- Silero VAD model, Silero team, MIT (LICENSES/Silero.txt).
+- sherpa-onnx, Xiaomi Corporation and contributors, Apache-2.0 (LICENSES/Sherpa.txt).
+- ONNX Runtime, Microsoft Corporation, MIT and third-party notices.
+- NAudio, Mark Heath and contributors, MIT (LICENSES/NAudio.txt).
+- Hardcodet NotifyIcon, Philipp Sumi, Robin Krom, Jan Karger, MIT.
+- WPF-UI, Leszek Pomianowski and WPF UI Contributors, MIT.
+- Microsoft.Data.Sqlite and .NET, Microsoft Corporation, MIT.
+- SQLitePCLRaw, SourceGear LLC, Apache-2.0; SQLite public domain.
+
+No endorsement by Voica, Dictate Keyboard or any third party is implied.

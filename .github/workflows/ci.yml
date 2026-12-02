@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Allowed hosts
+        shell: bash
+        run: scripts/check-hosts.sh
+
+      - name: No Russian strings left
+        shell: bash
+        run: |
+          if grep -nP "[\x{0400}-\x{04FF}]" src/Voica/Core/Loc.cs; then echo "Cyrillic text in Loc.cs"; exit 1; fi
+
+      - name: Build
+        run: dotnet build Voica.sln -c Release -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+
+      - name: Self-test (--test-all)
+        shell: pwsh
+        run: |
+          $exe = "src/Voica/bin/Release/net8.0-windows10.0.17763.0/Offthekeys.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--test-all" -Wait -PassThru -NoNewWindow
+          Write-Host "Self-test exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Logic tests (platform-neutral)
+        run: dotnet run --project tests/LogicTests -c Release --no-build
+
+      - name: Render UI for a visual check
+        shell: pwsh
+        run: |
+          $exe = "src/Voica/bin/Release/net8.0-windows10.0.17763.0/Offthekeys.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--render-ui","ui-render/de","de" -Wait -PassThru -NoNewWindow
+          Write-Host "render exit code (de): $($p.ExitCode)"
+          $p = Start-Process -FilePath $exe -ArgumentList "--render-ui","ui-render/en","en","2" -Wait -PassThru -NoNewWindow
+          Write-Host "render exit code (en): $($p.ExitCode)"
+          Get-ChildItem -Recurse ui-render | Select-Object FullName, Length
+
+      - name: Upload UI renders
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-render
+          path: ui-render/

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Platform-neutral logic checks of Offthekeys, runnable on Linux with: dotnet run (project tests/LogicTests) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Voica</RootNamespace>
+    <DefineConstants>$(DefineConstants);LOGIC_TESTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Voica/SelfTestDictate.cs" Link="SelfTestDictate.cs" />
+    <Compile Include="../../src/Voica/Core/DictatePrompts.cs" Link="Core/DictatePrompts.cs" />
+    <Compile Include="../../src/Voica/Core/SpeechGate.cs" Link="Core/SpeechGate.cs" />
+    <Compile Include="../../src/Voica/Core/WavPcm.cs" Link="Core/WavPcm.cs" />
+    <Compile Include="../../src/Voica/Core/HybridTrigger.cs" Link="Core/HybridTrigger.cs" />
+    <Compile Include="../../src/Voica/Core/HotkeyBinding.cs" Link="Core/HotkeyBinding.cs" />
+    <Compile Include="../../src/Voica/Core/HotkeyRouter.cs" Link="Core/HotkeyRouter.cs" />
+    <Compile Include="../../src/Voica/Core/HotkeyCapture.cs" Link="Core/HotkeyCapture.cs" />
+    <Compile Include="../../src/Voica/Core/OverlayLayout.cs" Link="Core/OverlayLayout.cs" />
+    <Compile Include="../../src/Voica/Core/DeliveryText.cs" Link="Core/DeliveryText.cs" />
+    <Compile Include="../../src/Voica/Core/BubbleStyles.cs" Link="Core/BubbleStyles.cs" />
+    <Compile Include="../../src/Voica/Core/UploadAudio.cs" Link="Core/UploadAudio.cs" />
+    <Compile Include="../../src/Voica/Core/RetainedAudio.cs" Link="Core/RetainedAudio.cs" />
+    <Compile Include="../../src/Voica/Core/ForegroundState.cs" Link="Core/ForegroundState.cs" />
+    <None Include="../../src/Voica/Resources/silero_vad.onnx" Link="silero_vad.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/*.wav" Link="fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.3" />
+  </ItemGroup>
+</Project>
