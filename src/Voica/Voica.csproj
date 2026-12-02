@@ -48,7 +48,7 @@
     <!-- Self-test recordings: next to the build output for the self-test, never in a published app. -->
     <None Include="..\..\tests\fixtures\*.wav" Link="fixtures\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
   </ItemGroup>
 
   <!-- Compile App.xaml as a Page (not ApplicationDefinition) so the SDK does not
