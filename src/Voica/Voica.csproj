@@ -16,7 +16,7 @@
     <ApplicationIcon>Resources\voica.ico</ApplicationIcon>
 
     <!-- Version: single source of truth (spec §12). -->
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
     <Product>Offthekeys</Product>
     <Company>igoingtodevx</Company>
     <Authors>igoingtodevx; based on Voica by Ivan Ushakov</Authors>
@@ -67,4 +67,31 @@
     <Resource Include="Resources\tray-transcribing.ico" />
   </ItemGroup>
 
+  <!-- The stock 1.13.3 native package includes unused eSpeak TTS code.
+       Replace only its win-x64 C API with upstream's same-version no-TTS build.
+       ONNX Runtime is byte-identical. Preserve NuGet asset metadata and bundling. -->
+  <Target Name="UseSherpaWithoutTts" AfterTargets="ResolvePackageAssets">
+    <PropertyGroup>
+      <SherpaNoTts>$(MSBuildProjectDirectory)/Native/win-x64/sherpa-onnx-c-api.dll</SherpaNoTts>
+    </PropertyGroup>
+    <VerifyFileHash File="$(SherpaNoTts)" Hash="f59c9bd62354daf198f9a464d3447e63940b88d75bb18547e37cc7638781533f" Algorithm="SHA256" />
+    <ItemGroup>
+      <_SherpaNative Include="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.Filename)' == 'sherpa-onnx-c-api' And '%(NativeCopyLocalItems.Extension)' == '.dll' And $([System.String]::Copy('%(NativeCopyLocalItems.Identity)').Replace('\','/').Contains('/win-x64/'))" />
+      <_SherpaRuntime Include="@(RuntimeTargetsCopyLocalItems)" Condition="'%(RuntimeTargetsCopyLocalItems.Filename)' == 'sherpa-onnx-c-api' And '%(RuntimeTargetsCopyLocalItems.Extension)' == '.dll' And $([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Replace('\','/').Contains('/win-x64/'))" />
+      <NativeCopyLocalItems Remove="@(_SherpaNative)" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_SherpaRuntime)" />
+      <NativeCopyLocalItems Include="@(_SherpaNative->'$(SherpaNoTts)')" />
+      <RuntimeTargetsCopyLocalItems Include="@(_SherpaRuntime->'$(SherpaNoTts)')" />
+    </ItemGroup>
+    <Error Condition="'@(_SherpaNative)' == '' And '@(_SherpaRuntime)' == ''" Text="Expected win-x64 sherpa native asset was not found." />
+  </Target>
+
+  <Target Name="VerifySherpaBundle" BeforeTargets="GenerateSingleFileBundle" DependsOnTargets="PrepareForBundle"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <_SherpaBundled Include="@(FilesToBundle)" Condition="'%(FilesToBundle.Filename)' == 'sherpa-onnx-c-api' And '%(FilesToBundle.Extension)' == '.dll'" />
+    </ItemGroup>
+    <Error Condition="@(_SherpaBundled->Count()) != 1" Text="Expected exactly one sherpa DLL in executable bundle: @(_SherpaBundled)" />
+    <VerifyFileHash File="@(_SherpaBundled)" Hash="f59c9bd62354daf198f9a464d3447e63940b88d75bb18547e37cc7638781533f" Algorithm="SHA256" />
+  </Target>
 </Project>
