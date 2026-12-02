@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.1 (unreleased)
+## 1.2.1 – 2026-12-02
 
 - Update SQLite and its native library to address CVE-2025-6965.
 - Reject redirect responses and untrusted update URLs.

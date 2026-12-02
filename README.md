@@ -6,6 +6,7 @@
 
 I use voice typing on my phone a lot, especially for longer messages and prompts. Offthekeys is the Windows version I wanted: hold a key, talk, release. The transcript goes into the app you were using.
 
+- [Latest Windows release and SHA-256 checksum](https://github.com/igoingtodevx/offthekeys-windows/releases/latest)
 - [Download and screenshots](https://sejerlaenner.tech/tools/offthekeys)
 - [Offthekeys for Android](https://github.com/igoingtodevx/offthekeys-android)
 
@@ -13,7 +14,7 @@ I use voice typing on my phone a lot, especially for longer messages and prompts
 
 Windows 10 (1809 or later) or Windows 11, x64. No installation required.
 
-1. Download the portable Windows executable from the project page.
+1. Download the release ZIP and extract it, keeping the included licence files.
 2. Open it and enter your own [Groq API key](https://console.groq.com/keys). Groq has a free tier; its limits and pricing apply.
 3. Hold **Ctrl+Win** to record. Release to transcribe. Double-tap or press **Ctrl+Win+Space** to record hands-free; tap again to finish. You can also click the floating bubble.
 
