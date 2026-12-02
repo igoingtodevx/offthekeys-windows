@@ -24,7 +24,7 @@ The executable is unsigned. Windows may show a SmartScreen warning. Check the so
 ## What it does
 
 - A movable recording bubble with six styles and custom colours.
-- Local voice activity detection (Silero VAD) to skip silent recordings and shorten long pauses before upload.
+- Local voice activity detection (Silero VAD) to skip silent recordings and shorten long pauses before upload. If the detector fails, the original recording is sent.
 - Whisper transcription through Groq, using the request settings and language prompts from Dictate Keyboard.
 - Optional vocabulary, text cleanup and local history. Clipboard contents are restored after insertion when possible.
 - A configurable shortcut. If Windows blocks insertion into an elevated application, the result stays on the clipboard.

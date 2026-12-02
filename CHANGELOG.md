@@ -7,7 +7,7 @@
 - Keep provider response bodies and raw exception messages out of diagnostics.
 - Prepare source distribution and attribution.
 
-– Dictate Desktop
+## Earlier releases
 
 Alle Änderungen pro Version. Details und Begründungen stehen in den Pull Requests und Commits.
 
@@ -19,14 +19,12 @@ Alle Änderungen pro Version. Details und Begründungen stehen in den Pull Reque
 - Update-Check unter `sejerlaenner.tech/offthekeys/version.json`; Debug-Log mit `OFFTHEKEYS_DEBUG_LOG=1`.
 
 ## 1.1.1 – 02.12.2026
-- **Maximale Privatsphäre als Standard:** Verlauf (Text) und Audioaufnahmen werden nicht mehr gespeichert; von
-  einem Diktat bleibt nichts auf dem PC. Einschaltbar unter Einstellungen → Daten. Beim ersten Start nach dem
+- **Maximale Privatsphäre als Standard:** Verlauf (Text) und Audioaufnahmen werden nicht mehr gespeichert; die App speichert standardmäßig keinen Transkriptionsverlauf und keine erfolgreichen Aufnahmen. Einschaltbar unter Einstellungen → Daten. Beim ersten Start nach dem
   Update werden die Diktate und Aufnahmen gelöscht, die ältere Versionen gespeichert haben (Datenbank mit VACUUM,
   damit der Text nicht in freien Seiten lesbar bleibt).
 - **Zwischenablage-Verlauf (Win+V):** Diktate erscheinen dort wie selbst kopierter Text (Standard), nicht privater
-  und nicht weniger privat als ein normales Kopieren. Abschaltbar unter Einstellungen → Diktieren; dann hält Windows
-  nichts davon fest (weder Win+V noch Cloud-Zwischenablage noch Zwischenablage-Programme).
-- Eine fehlgeschlagene Aufnahme („Erneut senden“) wird nach einem Tag gelöscht.
+  und nicht weniger privat als ein normales Kopieren. Abschaltbar unter Einstellungen → Diktieren; dann fordert die App Windows auf, Diktate nicht in Win+V oder der Cloud-Zwischenablage zu speichern.
+- Eine fehlgeschlagene Aufnahme („Erneut senden“) wird beim nächsten Start gelöscht, wenn sie älter als ein Tag ist.
 - **Log nur noch für Fehler** (auf 256 KB begrenzt). Es enthielt nie Text, aber Uhrzeit und Länge jedes Diktats;
   das schreibt es nur noch mit `DICTATE_DEBUG_LOG=1` zur Fehlersuche.
 - Reste abgebrochener Diktate (App beendet, PC aus während der Aufnahme) werden beim Start gelöscht.

@@ -1,0 +1,51 @@
+name: Package Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish portable executable
+        run: dotnet publish src/Voica/Voica.csproj -c Release -r win-x64 -p:PublishSingleFile=true -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904 -o out/self
+      - name: Test release executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out/self/fixtures | Out-Null
+          Copy-Item tests/fixtures/*.wav out/self/fixtures/
+          $p = Start-Process -FilePath "out/self/Offthekeys.exe" -ArgumentList "--test-all" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { exit 1 }
+          Remove-Item -Recurse -Force out/self/fixtures
+      - name: Build distribution with notices and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out/package | Out-Null
+          Copy-Item out/self/Offthekeys.exe,LICENSE,NOTICE,README.md out/package/
+          Copy-Item -Recurse LICENSES out/package/
+          $assets = Get-Content src/Voica/obj/project.assets.json -Raw | ConvertFrom-Json
+          foreach ($folder in $assets.packageFolders.PSObject.Properties.Name) {
+            foreach ($lib in $assets.libraries.PSObject.Properties.Name) {
+              if ($lib -notmatch '^Microsoft\.(NETCore|WindowsDesktop)\.App\.Runtime\.win-x64/') { continue }
+              $path = Join-Path $folder $lib.ToLowerInvariant()
+              Get-ChildItem $path -File | Where-Object { $_.Name -match 'LICENSE|NOTICE' } | ForEach-Object {
+                Copy-Item $_.FullName (Join-Path 'out/package/LICENSES' (($lib -replace '/','-')+'-'+$_.Name))
+              }
+            }
+          }
+          Compress-Archive -Path out/package/* -DestinationPath out/Offthekeys-windows-x64.zip
+          $hash = (Get-FileHash out/Offthekeys-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Offthekeys-windows-x64.zip" | Set-Content -Encoding ascii out/Offthekeys-windows-x64.zip.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-release
+          path: |
+            out/Offthekeys-windows-x64.zip
+            out/Offthekeys-windows-x64.zip.sha256

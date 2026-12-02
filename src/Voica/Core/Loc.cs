@@ -173,8 +173,8 @@ public static class S
     public static string BtnCheckNow => Loc.T("Check now", "Jetzt prüfen");
     public static string BtnDownloadUpdateFmt => Loc.T("Download {0}", "{0} herunterladen");
     public static string AboutLicense => Loc.T(
-        "© 2026 Ivan Ushakov (Voica) · changes © 2026 igoingtodevx · MIT License",
-        "© 2026 Ivan Ushakov (Voica) · Änderungen © 2026 igoingtodevx · MIT-Lizenz");
+        "© 2026 Ivan Ushakov (Voica) · changes © 2026 igoingtodevx · MIT and Apache-2.0 licences",
+        "© 2026 Ivan Ushakov (Voica) · Änderungen © 2026 igoingtodevx · MIT- und Apache-2.0-Lizenzen");
 
     public static string LblDictationMode => Loc.T("Dictation mode", "Diktiermodus");
     public static string ModeHybrid => Loc.T("Hold to talk, double tap for hands-free (recommended)", "Halten zum Sprechen, Doppeltipp für freihändig (empfohlen)");
@@ -232,12 +232,12 @@ public static class S
     public static string ChkClipboardHistory => Loc.T(
         "Dictations in the Windows clipboard history (Win+V)", "Diktate im Windows-Zwischenablageverlauf (Win+V)");
     public static string ClipboardHistoryHint => Loc.T(
-        "On (default): a dictation is treated like text you copy yourself — it shows up in Win+V, and only if you switched on cloud clipboard in Windows settings is it synced like that text.\n\nOff: Windows records nothing of it — not in Win+V, not in the cloud, not in clipboard managers.",
-        "An (Standard): Ein Diktat wird behandelt wie Text, den du selbst kopierst. Es erscheint in Win+V, und nur wenn du in den Windows-Einstellungen die Cloud-Zwischenablage eingeschaltet hast, wird es wie dieser Text synchronisiert.\n\nAus: Windows hält nichts davon fest, weder in Win+V noch in der Cloud noch in Zwischenablage-Programmen.");
+        "On (default): a dictation is treated like text you copy yourself — it shows up in Win+V, and only if you switched on cloud clipboard in Windows settings is it synced like that text.\n\nOff: the app asks Windows not to include dictated text in Win+V or cloud clipboard. Other clipboard software may still read it.",
+        "An (Standard): Ein Diktat wird behandelt wie Text, den du selbst kopierst. Es erscheint in Win+V, und nur wenn du in den Windows-Einstellungen die Cloud-Zwischenablage eingeschaltet hast, wird es wie dieser Text synchronisiert.\n\nAus: Die App fordert Windows auf, Diktate nicht in Win+V oder der Cloud-Zwischenablage zu speichern. Andere Zwischenablage-Programme können sie weiterhin lesen.");
     public static string ChkStoreHistory => Loc.T("Keep dictations in History", "Diktate im Verlauf speichern");
     public static string StoreHistoryHint => Loc.T(
-        "Off (default): nothing of a dictation stays on this PC; the text only goes where you dictated it.",
-        "Aus (Standard): Von einem Diktat bleibt nichts auf diesem PC, der Text landet nur dort, wo du diktiert hast.");
+        "Off (default): the app does not keep a transcript history. Windows clipboard history and failed recordings for retry are separate.",
+        "Aus (Standard): Die App speichert keinen Transkriptionsverlauf. Windows-Zwischenablageverlauf und fehlgeschlagene Aufnahmen für einen erneuten Versuch sind davon unabhängig.");
     public static string ChkStoreAudio => Loc.T("Also keep the audio recordings", "Auch die Audioaufnahmen speichern");
     public static string HistOff => Loc.T(
         "History is off: dictations are not stored. Turn it on under Settings → Data.",
