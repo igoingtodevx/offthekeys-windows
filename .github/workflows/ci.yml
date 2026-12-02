@@ -44,14 +44,24 @@ jobs:
       - name: Logic tests (platform-neutral)
         run: dotnet run --project tests/LogicTests -c Release --no-build
 
+      - name: Interactive bubble regression (all six styles)
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $exe = "src/Voica/bin/Release/net8.0-windows10.0.17763.0/Offthekeys.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--test-bubble" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { exit 1 }
+
       - name: Render UI for a visual check
         shell: pwsh
         run: |
           $exe = "src/Voica/bin/Release/net8.0-windows10.0.17763.0/Offthekeys.exe"
           $p = Start-Process -FilePath $exe -ArgumentList "--render-ui","ui-render/de","de" -Wait -PassThru -NoNewWindow
           Write-Host "render exit code (de): $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
           $p = Start-Process -FilePath $exe -ArgumentList "--render-ui","ui-render/en","en","2" -Wait -PassThru -NoNewWindow
           Write-Host "render exit code (en): $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
           Get-ChildItem -Recurse ui-render | Select-Object FullName, Length
 
       - name: Upload UI renders

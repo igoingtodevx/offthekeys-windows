@@ -88,6 +88,14 @@ public static class Program
             return RenderUi(args[renderArg + 1]);
         }
 
+        if (args.Contains("--test-bubble", StringComparer.OrdinalIgnoreCase))
+        {
+            AttachConsole(AttachParentProcess);
+            return UI.BubbleInteractionTest.Run();
+        }
+        if (args.Contains("--bubble-test-target", StringComparer.OrdinalIgnoreCase))
+            return UI.BubbleInteractionTest.RunTarget();
+
         var app = new App();
         app.InitializeComponent();
         return app.Run();

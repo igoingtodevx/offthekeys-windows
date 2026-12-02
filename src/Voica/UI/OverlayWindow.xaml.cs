@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Diagnostics;
+using System.Windows.Threading;
 
 namespace Voica.UI;
 
@@ -20,6 +21,11 @@ public partial class OverlayWindow : Window
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_NOACTIVATE = 0x08000000;
     private const int WS_EX_TOOLWINDOW = 0x00000080;
+    private const int WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3;
+    private const int SM_SWAPBUTTON = 23, VK_LBUTTON = 1, VK_RBUTTON = 2;
+
+    [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
+    [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
@@ -55,6 +61,10 @@ public partial class OverlayWindow : Window
 
     // Drag state (idle bubble only)
     private bool _pressed, _dragging;
+    private readonly DispatcherTimer _dragTimer = new(DispatcherPriority.Input)
+    { Interval = TimeSpan.FromMilliseconds(16) };
+    private double _pressScale;
+    private int _pressButton;
     private (int X, int Y) _pressCursor;
     private (int Left, int Top) _pressWindow;
 
@@ -66,6 +76,8 @@ public partial class OverlayWindow : Window
         _style = BubbleStyle.Orb;
         _accent = Colors.DeepSkyBlue;
         _skin = MakeSkin();
+        _dragTimer.Tick += (_, _) => PollDrag();
+        Closed += (_, _) => ResetDrag();
         SizeChanged += (_, _) => { if (_mode != Mode.Hidden) Reposition(); };
     }
 
@@ -75,6 +87,15 @@ public partial class OverlayWindow : Window
         var handle = new WindowInteropHelper(this).Handle;
         int style = GetWindowLong(handle, GWL_EXSTYLE);
         SetWindowLong(handle, GWL_EXSTYLE, style | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
+        // Keep the underlying text field focused even when Windows asks about mouse activation.
+        HwndSource.FromHwnd(handle)?.AddHook(NoMouseActivation);
+    }
+
+    private static IntPtr NoMouseActivation(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message != WM_MOUSEACTIVATE) return IntPtr.Zero;
+        handled = true;
+        return new IntPtr(MA_NOACTIVATE);
     }
 
     /// <summary>Switches the look (designs 1–6) and its colour; the current state is redrawn.</summary>
@@ -127,6 +148,7 @@ public partial class OverlayWindow : Window
 
     private void Show(Mode mode, FrameworkElement visual, IntPtr monitor)
     {
+        if (mode != Mode.Idle) ResetDrag();
         _mode = mode;
         if (mode == Mode.Idle) ToolTip = _elevated ? S.BubbleElevatedTip : S.BubbleTip;
         else ToolTip = null;
@@ -144,6 +166,7 @@ public partial class OverlayWindow : Window
     /// <summary>Hides the bubble.</summary>
     public void HideOverlay()
     {
+        ResetDrag();
         _mode = Mode.Hidden;
         StopRendering();
         if (IsVisible) Hide();
@@ -181,7 +204,7 @@ public partial class OverlayWindow : Window
 
     private void Reposition()
     {
-        if (_mode == Mode.Idle) { PlaceBubble(); return; }
+        if (_mode == Mode.Idle) { if (!_pressed) PlaceBubble(); return; }
         if (BubbleMode && _bubble is { } bubble && AnchorToBubble(bubble)) return;
         if (ScreenPlacement.BottomCenter(this, _monitor, OverlayLayout.BottomMargin)) return;
 
@@ -230,24 +253,36 @@ public partial class OverlayWindow : Window
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (_mode != Mode.Idle) return;
-        if (!ScreenPlacement.WindowRectPx(this, out int left, out int top, out _, out _)) return;
-        _pressCursor = ScreenPlacement.CursorPx();
+        if (_mode != Mode.Idle || _pressed) return;
+        if (!ScreenPlacement.WindowRectPx(this, out int left, out int top, out _, out _) ||
+            !ScreenPlacement.TryCursorPx(out _pressCursor)) return;
         _pressWindow = (left, top);
+        _pressScale = ScreenPlacement.Scale(this);
+        _pressButton = GetSystemMetrics(SM_SWAPBUTTON) == 0 ? VK_LBUTTON : VK_RBUTTON;
         _pressed = true;
         _dragging = false;
-        CaptureMouse();
+        // A background, non-activating window cannot reliably capture the mouse outside its bounds.
+        // Sample only the initiating button and cursor while an idle-bubble press is in progress.
+        _dragTimer.Start();
         e.Handled = true;
     }
 
-    protected override void OnMouseMove(MouseEventArgs e)
+    private void PollDrag()
     {
-        base.OnMouseMove(e);
-        if (!_pressed) return;
-        var cursor = ScreenPlacement.CursorPx();
+        if (!_pressed) { _dragTimer.Stop(); return; }
+        if (_mode != Mode.Idle || !IsVisible || !ScreenPlacement.TryCursorPx(out var cursor))
+        {
+            ResetDrag();
+            return;
+        }
+        UpdateDrag(cursor);
+        if ((GetAsyncKeyState(_pressButton) & 0x8000) == 0) CompleteDrag();
+    }
+
+    private void UpdateDrag((int X, int Y) cursor)
+    {
         double dx = cursor.X - _pressCursor.X, dy = cursor.Y - _pressCursor.Y;
-        double scale = ScreenPlacement.Scale(this);
-        if (!_dragging && OverlayLayout.IsClick(dx / scale, dy / scale)) return;
+        if (!_dragging && OverlayLayout.IsClick(dx / _pressScale, dy / _pressScale)) return;
         _dragging = true;
         ScreenPlacement.MoveTo(this, _pressWindow.Left + dx, _pressWindow.Top + dy);
     }
@@ -256,20 +291,36 @@ public partial class OverlayWindow : Window
     {
         base.OnMouseLeftButtonUp(e);
         if (!_pressed) return;
-        _pressed = false;
-        ReleaseMouseCapture();
         e.Handled = true;
-        if (!_dragging)
+        if (_mode != Mode.Idle || !ScreenPlacement.TryCursorPx(out var cursor))
+        {
+            ResetDrag();
+            return;
+        }
+        UpdateDrag(cursor);
+        CompleteDrag();
+    }
+
+    private void ResetDrag()
+    {
+        _pressed = _dragging = false;
+        _dragTimer.Stop();
+    }
+
+    private void CompleteDrag()
+    {
+        bool moved = _dragging;
+        ResetDrag();
+        if (_mode != Mode.Idle || !IsVisible) return;
+        if (!moved)
         {
             Clicked?.Invoke();
             return;
         }
-        _dragging = false;
         if (!ScreenPlacement.WindowRectPx(this, out int left, out int top, out int w, out int h)) return;
         var placed = ClampToScreen(left, top, w, h);
         ScreenPlacement.MoveTo(this, placed.Left, placed.Top);
         _bubble = (placed.Left, placed.Top, w, h);
         BubbleMoved?.Invoke((int)Math.Round(placed.Left), (int)Math.Round(placed.Top));
     }
-
 }

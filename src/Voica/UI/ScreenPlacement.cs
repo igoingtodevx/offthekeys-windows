@@ -129,7 +129,28 @@ public static class ScreenPlacement
     }
 
     /// <summary>Where the mouse is, in physical pixels.</summary>
-    public static (int X, int Y) CursorPx() => GetCursorPos(out var p) ? (p.X, p.Y) : (0, 0);
+    public static (int X, int Y) CursorPx() => TryCursorPx(out var p) ? p : (0, 0);
+
+    public static bool TryCursorPx(out (int X, int Y) cursor)
+    {
+        bool ok = GetCursorPos(out var p);
+        cursor = (p.X, p.Y);
+        return ok;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
+
+    // Check the real foreground window, including native dialogs; the overlay and its
+    // owned popups must not trigger the hide-on-application-activation rule.
+    internal static bool OwnWindowInForegroundExcept(Window overlay)
+    {
+        var foreground = GetForegroundWindow();
+        if (foreground == IntPtr.Zero) return false;
+        GetWindowThreadProcessId(foreground, out uint pid);
+        if (pid != (uint)Environment.ProcessId) return false;
+        var handle = new WindowInteropHelper(overlay).Handle;
+        return foreground != handle && GetAncestor(foreground, 3 /* GA_ROOTOWNER */) != handle;
+    }
 
     /// <summary>The window's DPI scale (1.0 at 96 DPI).</summary>
     public static double Scale(Window window)
