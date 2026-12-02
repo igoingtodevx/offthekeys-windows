@@ -27,6 +27,6 @@
     <None Include="../fixtures/*.wav" Link="fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.3" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.3" />
   </ItemGroup>
 </Project>
