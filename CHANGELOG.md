@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Fix dragging the floating bubble without taking focus away from the active application.
+- Exercise all six bubble styles with real mouse input in Windows CI.
+- Replace the unused TTS-enabled native sherpa library with the upstream no-TTS build of the same version; ONNX Runtime and Silero model are unchanged.
+
 ## 1.2.1 – 2026-12-02
 
 - Update SQLite and its native library to address CVE-2025-6965.

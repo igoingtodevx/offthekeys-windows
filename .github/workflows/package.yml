@@ -24,6 +24,8 @@ jobs:
           $p = Start-Process -FilePath "out/self/Offthekeys.exe" -ArgumentList "--test-all" -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { exit 1 }
           Remove-Item -Recurse -Force out/self/fixtures
+          $p = Start-Process -FilePath "out/self/Offthekeys.exe" -ArgumentList "--test-bubble" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { exit 1 }
       - name: Build distribution with notices and checksums
         shell: pwsh
         run: |

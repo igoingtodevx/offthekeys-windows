@@ -705,6 +705,28 @@ public static class SelfTest
 
         // --- Offthekeys additions ---
         SelfTestDictate.RunPure(Check, SpeechGate.ModelPath(), Path.Combine(AppContext.BaseDirectory, "fixtures"));
+        // Verify the actual loaded DLLs after the real VAD fixture tests, including
+        // in the extracted single-file release. No accidental fallback to the TTS build.
+        if (OperatingSystem.IsWindows() && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+            == System.Runtime.InteropServices.Architecture.X64)
+        {
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            bool LoadedHash(string name, string expected)
+            {
+                foreach (System.Diagnostics.ProcessModule module in process.Modules)
+                    if (string.Equals(module.ModuleName, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var stream = File.OpenRead(module.FileName);
+                        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream))
+                            .Equals(expected, StringComparison.OrdinalIgnoreCase);
+                    }
+                return false;
+            }
+            Check("native VAD: loaded pinned no-TTS sherpa", LoadedHash("sherpa-onnx-c-api.dll",
+                "f59c9bd62354daf198f9a464d3447e63940b88d75bb18547e37cc7638781533f"));
+            Check("native VAD: unchanged ONNX Runtime", LoadedHash("onnxruntime.dll",
+                "756c938b0f2d14c45c7ad469c6429041d7e905ee6c6ad6049aa67ce937567e97"));
+        }
         SelfTestDictate.RunApp(Check);
 
         // --- Prefs round-trip (restore originals) ---

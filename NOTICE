@@ -13,7 +13,8 @@ speech gate and transcription request handling.
 
 Other components:
 - Silero VAD model, Silero team, MIT (LICENSES/Silero.txt).
-- sherpa-onnx, Xiaomi Corporation and contributors, Apache-2.0 (LICENSES/Sherpa.txt).
+- sherpa-onnx, Xiaomi Corporation and contributors, Apache-2.0 (LICENSES/Sherpa.txt); Windows x64 uses upstream 1.13.3
+  with TTS disabled (see src/Voica/Native/win-x64/README.md).
 - ONNX Runtime, Microsoft Corporation, MIT and third-party notices.
 - NAudio, Mark Heath and contributors, MIT (LICENSES/NAudio.txt).
 - Hardcodet NotifyIcon, Philipp Sumi, Robin Krom, Jan Karger, MIT.

@@ -49,6 +49,8 @@ dotnet publish src/Voica/Voica.csproj -c Release -r win-x64 -p:PublishSingleFile
 
 The solution retains the upstream internal name `Voica`. The output is `Offthekeys.exe`. To run the Windows self-tests, use the built executable with `--test-all` in a separate test account or CI. The tests do not require a Groq key.
 
+The Windows x64 build uses the pinned official sherpa-onnx 1.13.3 no-TTS native library. See [native dependency provenance](src/Voica/Native/win-x64/README.md).
+
 ## Credits and licence
 
 Forked from [Voica for Windows](https://github.com/Inhum/voica-win) by Ivan Ushakov (MIT), with transcription and speech detection logic adapted from [Dictate Keyboard 6.4.0](https://github.com/DevEmperor/DictateKeyboard/tree/v6.4.0) by DevEmperor (Apache-2.0). Offthekeys is an independent project, not endorsed by either upstream.
