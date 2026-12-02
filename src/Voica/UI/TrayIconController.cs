@@ -24,7 +24,6 @@ public sealed class TrayIconController : IDisposable
     private string? _updateUrl;
     private OverlayWindow? _overlay;
     private readonly ForegroundWatcher _foreground = new();
-    private bool _appActive;   // one of our own windows (Settings, History, a dialog) is in front
     private IntPtr _sessionMonitor;
 
     private readonly ImageSource _idleIcon = Load("tray-idle.ico");
@@ -75,8 +74,8 @@ public sealed class TrayIconController : IDisposable
         _foreground.ElevatedChanged += elevated => _overlay?.SetElevatedHint(elevated);
         // The idle bubble must not sit on top of our own windows and cover their controls: it steps aside
         // while one of them is active and comes back when the person returns to another program.
-        Application.Current.Activated += (_, _) => { _appActive = true; SetState(_controller?.State ?? DictationState.Idle); };
-        Application.Current.Deactivated += (_, _) => { _appActive = false; SetState(_controller?.State ?? DictationState.Idle); };
+        Application.Current.Activated += (_, _) => SetState(_controller?.State ?? DictationState.Idle);
+        Application.Current.Deactivated += (_, _) => SetState(_controller?.State ?? DictationState.Idle);
         _foreground.Start();
 
         SetState(DictationState.Idle);
@@ -156,7 +155,7 @@ public sealed class TrayIconController : IDisposable
 
         if (state == DictationState.Idle)
         {
-            if (Prefs.BubbleAlwaysVisible && !_appActive) _overlay.ShowIdle();
+            if (Prefs.BubbleAlwaysVisible && !ScreenPlacement.OwnWindowInForegroundExcept(_overlay)) _overlay.ShowIdle();
             else HideOverlay();
             return;
         }
